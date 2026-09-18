@@ -34,7 +34,6 @@ export function DocumentSidebar({ documents, selectedId, uploading, onUpload, on
         ))}
         {!documents.length && <p className="empty-library">Your uploaded papers will appear here.</p>}
       </div>
-      <p className="sidebar-note">Your documents stay in this server session. Add a persistent database when you are ready for accounts.</p>
     </aside>
   )
 }

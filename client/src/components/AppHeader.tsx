@@ -3,10 +3,10 @@ export function AppHeader() {
     <header className="topbar">
       <div className="brand-mark">PA</div>
       <div>
-        <p className="eyebrow">RESEARCH DESK / 01</p>
-        <h1>Papertrail</h1>
+        <h1>PaperTrail</h1>
+        <p className="topbar-subtitle">Private document intelligence</p>
       </div>
-      <span className="status"><i /> local index ready</span>
+      <div className="status"><i /> Local workspace</div>
     </header>
   )
 }
