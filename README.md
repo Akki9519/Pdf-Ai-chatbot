@@ -1,20 +1,57 @@
-# PDF AI Chat
+# PaperTrail — PDF AI Chat
 
-A retrieval-augmented PDF chat application. Upload a PDF, index its text, search relevant chunks, and ask questions grounded in the document.
+Retrieval-augmented chat over your PDFs. Upload a document, index its text, ask grounded questions, and remove files when you no longer need them.
+
+## Features
+
+- PDF upload, indexing, and delete
+- Chunking + embeddings for semantic search
+- Grounded Q&A with conversation history
+- Gemini or OpenAI providers
+- Prisma persistence (SQLite by default)
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| Backend | Node.js, Express |
+| Data | Prisma, SQLite |
+| AI | Gemini / OpenAI |
 
 ## Project structure
 
-- `client/`: React + TypeScript + Vite frontend
-- `server/`: Express API, PDF processing, AI providers, vector search, and Prisma persistence
-- `server/prisma/`: Prisma schema and committed database migrations
+```text
+Pdf-AI-Chat/
+├── client/src/
+│   ├── components/
+│   │   ├── chat/           # Chat UI pieces
+│   │   ├── documents/      # Library sidebar
+│   │   └── layout/         # App header
+│   ├── lib/                # Shared helpers
+│   ├── pages/              # Screen-level views
+│   ├── services/           # API client
+│   ├── styles/             # Global + app CSS
+│   └── types/              # Shared TypeScript types
+└── server/src/
+    ├── config/             # Environment config
+    ├── controllers/        # Request handlers
+    ├── db/                 # Prisma client
+    ├── lib/                # PDF, chunking, vectors
+    ├── middleware/         # Upload, errors, async
+    ├── providers/          # Gemini / OpenAI adapters
+    ├── repositories/       # Data access layer
+    ├── routes/             # Express route maps
+    └── services/           # Business logic
+```
 
 ## Requirements
 
-- Node.js 18.18 or newer
+- Node.js 18.18+
 - npm
-- Gemini or OpenAI API key for hosted AI responses (optional; local fallback is available)
+- Gemini or OpenAI API key
 
-## Setup
+## Quick start
 
 ### Backend
 
@@ -24,32 +61,12 @@ npm install
 copy .env.example .env
 npx prisma generate
 npx prisma migrate dev
-npm start
+npm run dev
 ```
 
-Set `DATABASE_URL` in `server/.env` to the SQL database you want to use. The default is local SQLite:
-
-```env
-DATABASE_URL="file:./dev.db"
-```
-
-Choose an AI provider in `server/.env`:
-
-```env
-AI_PROVIDER=gemini
-GEMINI_API_KEY=your_key_here
-```
-
-or:
-
-```env
-AI_PROVIDER=openai
-OPENAI_API_KEY=your_key_here
-```
+API: `http://localhost:3001`
 
 ### Frontend
-
-In a second terminal:
 
 ```powershell
 cd client
@@ -57,13 +74,42 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal, usually `http://localhost:5173`.
+UI: `http://localhost:5173`
 
-## Database tools
+## Configuration
 
-```powershell
-cd server
-npm run db:studio
+```env
+DATABASE_URL="file:./dev.db"
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your_key_here
+GEMINI_CHAT_MODEL=gemini-3.8-flash
 ```
 
-Do not commit `.env`, API keys, `node_modules`, or `server/prisma/dev.db`. Migrations under `server/prisma/migrations` are safe to commit.
+OpenAI:
+
+```env
+AI_PROVIDER=openai
+OPENAI_API_KEY=your_key_here
+```
+
+## API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health + AI provider |
+| `GET` | `/api/documents` | List documents |
+| `POST` | `/api/documents` | Upload PDF |
+| `DELETE` | `/api/documents/:documentId` | Delete document |
+| `GET` | `/api/documents/:documentId/history` | Conversation history |
+| `POST` | `/api/chat` | Ask a question |
+
+## How it works
+
+1. Upload → extract → chunk → embed → store
+2. Ask → embed question → similarity search → LLM answer
+3. Delete cascades chunks and conversations
+
+## Notes
+
+- Do not commit `.env`, API keys, `node_modules`, or `server/prisma/dev.db`
+- Max upload size defaults to 20 MB
