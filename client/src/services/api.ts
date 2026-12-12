@@ -2,30 +2,44 @@ import type { ApiError, Document, Message } from '../types'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api'
 
-async function parseResponse<T>(response: Response): Promise<T> {
-  const data = await response.json() as T & ApiError
+type ChatResponse = { answer: string; conversationId: string }
+type HistoryResponse = { conversationId: string | null; messages: Message[] }
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, init)
+  if (response.status === 204) return undefined as T
+  const data = (await response.json()) as T & ApiError
   if (!response.ok) throw new Error(data.error || 'Request failed.')
   return data
 }
 
-export async function getDocuments(): Promise<Document[]> {
-  return parseResponse<Document[]>(await fetch(`${API_URL}/documents`))
+export function getDocuments() {
+  return request<Document[]>('/documents')
 }
 
-export async function getDocumentHistory(documentId: string): Promise<{ conversationId: string | null; messages: Message[] }> {
-  return parseResponse<{ conversationId: string | null; messages: Message[] }>(await fetch(`${API_URL}/documents/${documentId}/history`))
+export function getDocumentHistory(documentId: string) {
+  return request<HistoryResponse>(`/documents/${documentId}/history`)
 }
 
-export async function uploadDocument(file: File): Promise<Document> {
+export function uploadDocument(file: File) {
   const body = new FormData()
   body.append('file', file)
-  return parseResponse<Document>(await fetch(`${API_URL}/documents`, { method: 'POST', body }))
+  return request<Document>('/documents', { method: 'POST', body })
 }
 
-export async function askDocument(question: string, documentId: string, history: Message[], conversationId?: string): Promise<{ answer: string; conversationId: string }> {
-  return parseResponse<{ answer: string }>(await fetch(`${API_URL}/chat`, {
+export function deleteDocument(documentId: string) {
+  return request<void>(`/documents/${documentId}`, { method: 'DELETE' })
+}
+
+export function askDocument(
+  question: string,
+  documentId: string,
+  history: Message[],
+  conversationId?: string,
+) {
+  return request<ChatResponse>('/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question, documentId, history, conversationId }),
-  }))
+  })
 }

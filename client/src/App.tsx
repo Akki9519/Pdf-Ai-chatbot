@@ -1,10 +1,6 @@
-import './App.css'
+import './styles/app.css'
 import { ChatPage } from './pages/ChatPage'
 
-function App() {
-  return (
-    <ChatPage />
-  )
+export default function App() {
+  return <ChatPage />
 }
-
-export default App
